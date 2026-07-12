@@ -2,79 +2,64 @@
 
 An AI-powered Flutter app that helps you build a professional CV, generate cover letters, and prep for interviews — all in one place.
 
+---
+
 ## ✨ Screenshots
 
 | Login | Home |
 |---|---|
-| ![Login](screenshots/01_login.png) | ![Home](screenshots/02_home.png) |
+| ![Login](01_login.png) | ![Home](02_home.png) |
 
 | Personal Details (Step 1/7) | ATS Score & Review (Step 7/7) |
 |---|---|
-| ![Personal Details](screenshots/06_personal_details.png) | ![ATS Score](screenshots/05_ats_score.png) |
+| ![Personal Details](06_personal_details.png) | ![ATS Score](05_ats_score.png) |
 
 | AI Cover Letter | AI Interview Prep |
 |---|---|
-| ![Cover Letter](screenshots/04_cover_letter.png) | ![Interview Prep](screenshots/03_interview_prep.png) |
+| ![Cover Letter](04_cover_letter.png) | ![Interview Prep](03_interview_prep.png) |
+
+---
 
 ## 🚀 Features
 
-- **🔐 Secure Login** — Email/password or Sign in with Google, powered by Firebase Auth.
-- **🏠 Home Dashboard** — Quick access to Create CV, AI Cover Letter, and Interview Prep tools.
-- **📝 7-Step CV Builder**
-  1. Personal Details
-  2. Links (LinkedIn / GitHub)
-  3. Professional Summary
-  4. Technical Skills
-  5. Projects (structured cards + GitHub links)
-  6. Experience & Education
-  7. Certifications & Review
-- **🤖 AI Polish** — Turn rough notes into professional, ATS-friendly wording for Summary, Projects, and Experience.
-- **📊 ATS Score** — Real-time 0–100 score with tips on what to improve before applying.
-- **👁️ Live Resume Preview** — See exactly how your CV looks as you fill it in.
-- **📥 Download CV as PDF** — Clean, recruiter-ready PDF export.
-- **✉️ AI Cover Letter Generator** — Generates a tailored cover letter from your CV data, downloadable as PDF.
-- **🎤 AI Interview Prep** — AI-generated interview questions based on your actual CV (skills, experience, education).
-- **☁️ Cloud Sync** — CV data saved to Firestore so you never lose your progress.
+- 🔒 **Secure Login** — Email/password or Sign in with Google, powered by Firebase Auth.
+- 🏠 **Home Dashboard** — Quick access to Create CV, AI Cover Letter, and Interview Prep tools.
+- 📝 **7-Step CV Builder** — Guided form covering personal details, experience, education, skills, projects, and certifications.
+- 📊 **ATS Score & Review** — Get an instant score on how well your CV matches Applicant Tracking Systems, with tips to improve it.
+- ✨ **AI Cover Letter Generator** — Automatically generate a tailored cover letter from your CV data.
+- 💬 **AI Interview Prep** — Practice with AI-generated interview questions based on your profile and skills.
+- 📄 **PDF Export** — Download your CV and cover letter as ready-to-send PDFs.
+- 🌐 **Bilingual UI** — Supports both English and Sinhala labels for accessibility.
+
+---
 
 ## 🛠️ Tech Stack
 
-- Flutter
-- Firebase Authentication
-- Cloud Firestore
-- AI service integration (cover letter, CV section polishing, interview questions)
-- `pdf` + `printing` packages for PDF generation
+- **Framework:** Flutter (Dart)
+- **Backend:** Firebase (Auth, Firestore)
+- **AI Integration:** AI-powered cover letter & interview question generation
+- **PDF Generation:** In-app PDF export for CV and cover letter
 
-## 📂 Project Structure
+---
 
-```
-lib/
- ├─ cv_form_screen.dart     # 7-step CV builder UI
- ├─ ai_service.dart         # AI calls (polish, cover letter, interview prep)
- └─ services/
-     └─ pdf_service.dart    # CV & Cover Letter PDF generation
-screenshots/
- ├─ 01_login.png
- ├─ 02_home.png
- ├─ 03_interview_prep.png
- ├─ 04_cover_letter.png
- ├─ 05_ats_score.png
- └─ 06_personal_details.png
-```
+## 📱 Getting Started
 
-## 📦 Getting Started
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/nimesha1234455/job-cv-assistant.git
+   ```
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+3. Add your own `google-services.json` (Android) and `GoogleService-Info.plist` (iOS) from your Firebase project — these are gitignored and not included in this repo.
+4. Run the app:
+   ```bash
+   flutter run
+   ```
 
-```bash
-flutter pub get
-flutter run
-```
+---
 
-Add these dependencies to `pubspec.yaml` if not already present:
+## 📌 Note
 
-```yaml
-dependencies:
-  firebase_core: ^latest
-  firebase_auth: ^latest
-  cloud_firestore: ^latest
-  pdf: ^3.10.7
-  printing: ^5.12.0
-```
+This project is under active development. Feedback and contributions are welcome!
