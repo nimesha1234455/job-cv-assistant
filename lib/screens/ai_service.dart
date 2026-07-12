@@ -1,9 +1,8 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AIService {
-  // ආරක්ෂාව සඳහා: Test කිරීමෙන් පසු මෙම key එක ඉවත් කර
-  // --dart-define=GEMINI_API_KEY=... විදිහට environment variable එකකට මාරු කරන්න.
-  static const String apiKey = String.fromEnvironment('GEMINI_API_KEY');
+  static String get apiKey => dotenv.env['GEMINI_API_KEY'] ?? '';
 
   static Future<String> generateCoverLetter(String name, String education, String experience) async {
     if (apiKey.isEmpty) {
@@ -49,6 +48,50 @@ class AIService {
       final content = [Content.text(prompt)];
       final response = await model.generateContent(content);
       return response.text ?? "සමාවන්න, ප්‍රශ්න සෑදීමට නොහැකි විය.";
+    } catch (e) {
+      return "AI දෝෂයක්: $e";
+    }
+  }
+
+  // ===== Rough notes එකක් Professional CV section එකකට convert කරන function =====
+  static Future<String> generateCvSection({
+    required String sectionName, // "Projects" හෝ "Experience" හෝ "Skills" etc.
+    required String rawInput,    // user ලියපු රළු details
+  }) async {
+    if (apiKey.isEmpty) {
+      return "API Key එක සොයාගත නොහැකි විය.";
+    }
+
+    if (rawInput.trim().isEmpty) {
+      return "කරුණාකර මුලින්ම යම් විස්තරයක් type කරන්න.";
+    }
+
+    try {
+      final model = GenerativeModel(model: 'gemini-2.5-flash', apiKey: apiKey);
+
+      final prompt = "You are a professional CV writer. The user will give you rough, "
+          "informal notes about their $sectionName, possibly describing MULTIPLE separate items "
+          "(e.g. multiple projects, or multiple jobs). Rewrite it into a clean, professional CV "
+          "format using ONLY the facts given (do not invent new facts, companies, dates, or numbers).\n\n"
+          "STRICT RULES:\n"
+          "1. Identify each separate item (each distinct project, or each distinct job).\n"
+          "2. For each item, output EXACTLY ONE short Title line first "
+          "(e.g. project name, or 'Job Title - Company'). Never repeat or rephrase the title "
+          "as a second line - only ONE title line per item.\n"
+          "3. Below the title, output 2-4 short plain lines describing what was done "
+          "(no bullet symbol like - or *, I will add it myself).\n"
+          "4. If tools/technologies are mentioned for that item, add one line starting with 'Tools:'.\n"
+          "5. CRITICAL SEPARATOR RULE: after finishing one item completely, output a line containing "
+          "EXACTLY this text and nothing else: @@NEXT@@\n"
+          "   Then continue with the next item's title. Do NOT put @@NEXT@@ before the first item "
+          "or after the last item - only BETWEEN items.\n"
+          "6. Do not add headings, intro text, markdown symbols (**, #, -), numbering, or explanations. "
+          "Only output the plain text entries.\n\n"
+          "User's rough notes about their $sectionName:\n$rawInput";
+
+      final content = [Content.text(prompt)];
+      final response = await model.generateContent(content);
+      return response.text ?? "සමාවන්න, generate කිරීමට නොහැකි විය.";
     } catch (e) {
       return "AI දෝෂයක්: $e";
     }

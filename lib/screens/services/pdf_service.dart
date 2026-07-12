@@ -29,7 +29,6 @@ class PDFService {
     final today = DateFormat('MMMM d, yyyy').format(DateTime.now());
     final cleanedLetter = _cleanText(coverLetterText);
 
-    // Long text එක paragraph වශයෙන් split කරනවා (page break properly වැඩ කරන්න)
     final paragraphs = cleanedLetter
         .split('\n')
         .where((line) => line.trim().isNotEmpty)
@@ -41,7 +40,6 @@ class PDFService {
         margin: const pw.EdgeInsets.symmetric(horizontal: 50, vertical: 50),
         build: (context) {
           return [
-            // ===== Header =====
             pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
@@ -71,17 +69,13 @@ class PDFService {
               ),
             ),
             pw.SizedBox(height: 12),
-
-            // ===== Divider line =====
             pw.Container(
               height: 1.5,
               color: PdfColor.fromHex('#534AB7'),
             ),
             pw.SizedBox(height: 24),
-
-            // ===== Body content - paragraph by paragraph =====
             ...paragraphs.map(
-              (para) => pw.Padding(
+                  (para) => pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 10),
                 child: pw.Text(
                   para,
@@ -94,10 +88,7 @@ class PDFService {
                 ),
               ),
             ),
-
             pw.SizedBox(height: 20),
-
-            // ===== Footer =====
             pw.Container(
               height: 0.5,
               color: PdfColors.grey400,
@@ -133,6 +124,357 @@ class PDFService {
     await Printing.sharePdf(
       bytes: bytes,
       filename: fileName,
+    );
+  }
+
+  // ===== Professional CV PDF =====
+
+  /// Text එකක් "entries" වලට වෙන් කරනවා (Skills / Experience වලට - category style, unnumbered)
+  static List<pw.Widget> _buildEntryBlocks(String rawText) {
+    var text = rawText.replaceAll(RegExp(r'@@\s*NEXT\s*@@', caseSensitive: false), '@@NEXT@@');
+
+    List<String> blocks;
+    if (text.contains('@@NEXT@@')) {
+      blocks = text.split('@@NEXT@@');
+    } else {
+      blocks = text.split(RegExp(r'\n\s*\n'));
+    }
+    blocks = blocks.map((b) => _cleanText(b)).where((b) => b.trim().isNotEmpty).toList();
+
+    if (blocks.length <= 1) {
+      final allLines = _cleanText(text).split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+      final rebuiltBlocks = <String>[];
+      var currentBlock = <String>[];
+
+      for (int i = 0; i < allLines.length; i++) {
+        final line = allLines[i];
+        currentBlock.add(line);
+        final isEndLine = line.toLowerCase().startsWith('tools:') ||
+            line.toLowerCase().startsWith('link:') ||
+            line.toLowerCase().startsWith('technologies:') ||
+            line.toLowerCase().startsWith('github:');
+        final isLastLine = i == allLines.length - 1;
+        if (isEndLine && !isLastLine) {
+          rebuiltBlocks.add(currentBlock.join('\n'));
+          currentBlock = [];
+        }
+      }
+      if (currentBlock.isNotEmpty) rebuiltBlocks.add(currentBlock.join('\n'));
+      if (rebuiltBlocks.length > 1) blocks = rebuiltBlocks;
+    }
+
+    final bodyStyle = const pw.TextStyle(fontSize: 10.3, lineSpacing: 2.5);
+    final titleStyle = pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('#534AB7'));
+
+    final widgets = <pw.Widget>[];
+
+    for (final block in blocks) {
+      final lines = block
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+      if (lines.isEmpty) continue;
+
+      final title = lines.first;
+      final rest = lines.length > 1 ? lines.sublist(1) : <String>[];
+
+      widgets.add(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 14),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(title, style: titleStyle),
+              pw.SizedBox(height: 4),
+              ...rest.map((line) => pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 3, left: 6),
+                child: pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text('-  ', style: bodyStyle),
+                    pw.Expanded(child: pw.Text(line, style: bodyStyle)),
+                  ],
+                ),
+              )),
+            ],
+          ),
+        ),
+      );
+    }
+    return widgets;
+  }
+
+  /// Projects වගේ items **1. 2. 3. numbering එකක් සමගින්** පෙන්නන entry blocks
+  static List<pw.Widget> _buildNumberedEntryBlocks(String rawText) {
+    var text = rawText.replaceAll(RegExp(r'@@\s*NEXT\s*@@', caseSensitive: false), '@@NEXT@@');
+
+    List<String> blocks;
+    if (text.contains('@@NEXT@@')) {
+      blocks = text.split('@@NEXT@@');
+    } else {
+      blocks = text.split(RegExp(r'\n\s*\n'));
+    }
+    blocks = blocks.map((b) => _cleanText(b)).where((b) => b.trim().isNotEmpty).toList();
+
+    if (blocks.length <= 1) {
+      final allLines = _cleanText(text).split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+      final rebuiltBlocks = <String>[];
+      var currentBlock = <String>[];
+
+      for (int i = 0; i < allLines.length; i++) {
+        final line = allLines[i];
+        currentBlock.add(line);
+        final isEndLine = line.toLowerCase().startsWith('tools:') ||
+            line.toLowerCase().startsWith('link:') ||
+            line.toLowerCase().startsWith('technologies:') ||
+            line.toLowerCase().startsWith('github:');
+        final isLastLine = i == allLines.length - 1;
+        if (isEndLine && !isLastLine) {
+          rebuiltBlocks.add(currentBlock.join('\n'));
+          currentBlock = [];
+        }
+      }
+      if (currentBlock.isNotEmpty) rebuiltBlocks.add(currentBlock.join('\n'));
+      if (rebuiltBlocks.length > 1) blocks = rebuiltBlocks;
+    }
+
+    final bodyStyle = const pw.TextStyle(fontSize: 10.3, lineSpacing: 2.5);
+    final titleStyle = pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('#534AB7'));
+    final numberStyle = pw.TextStyle(fontSize: 11.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('#D85A30'));
+
+    final widgets = <pw.Widget>[];
+    int index = 1;
+
+    for (final block in blocks) {
+      final lines = block
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+      if (lines.isEmpty) continue;
+
+      final title = lines.first;
+      final rest = lines.length > 1 ? lines.sublist(1) : <String>[];
+
+      widgets.add(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 16),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.SizedBox(
+                width: 20,
+                child: pw.Text("$index.", style: numberStyle),
+              ),
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(title, style: titleStyle),
+                    pw.SizedBox(height: 4),
+                    ...rest.map((line) => pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 3, left: 4),
+                      child: pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('-  ', style: bodyStyle),
+                          pw.Expanded(child: pw.Text(line, style: bodyStyle)),
+                        ],
+                      ),
+                    )),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      index++;
+    }
+    return widgets;
+  }
+
+  static List<pw.Widget> _buildBulletList(String text) {
+    final lines = _cleanText(text)
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    const bodyStyle = pw.TextStyle(fontSize: 10.3, lineSpacing: 2);
+
+    return lines.map((line) {
+      return pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 4, left: 4),
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('-  ', style: bodyStyle),
+            pw.Expanded(child: pw.Text(line, style: bodyStyle)),
+          ],
+        ),
+      );
+    }).toList();
+  }
+
+  static Future<Uint8List> generateCvPdf({
+    required String name,
+    required String jobTitle,
+    required String email,
+    required String phone,
+    required String location,
+    required String linkedin,
+    required String github,
+    required String summary,
+    required String skills,
+    required String projects,
+    required String experience,
+    required String education,
+    required String certifications,
+  }) async {
+    final pdf = pw.Document();
+
+    final purple = PdfColor.fromHex('#534AB7');
+
+    final headerStyle = pw.TextStyle(
+      fontSize: 12.5,
+      fontWeight: pw.FontWeight.bold,
+      color: purple,
+    );
+
+    final bodyStyle = const pw.TextStyle(fontSize: 10.5, lineSpacing: 2);
+
+    pw.Widget sectionTitle(String title) {
+      return pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(height: 16),
+          pw.Text(title.toUpperCase(), style: headerStyle),
+          pw.Container(
+            margin: const pw.EdgeInsets.only(top: 3, bottom: 10),
+            height: 1,
+            color: purple,
+          ),
+        ],
+      );
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+        build: (context) {
+          return [
+            // ===== Header: නම සහ contact details =====
+            pw.Text(
+              name.isNotEmpty ? name : 'Your Name',
+              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: purple),
+            ),
+            if (jobTitle.isNotEmpty)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(top: 2),
+                child: pw.Text(_cleanText(jobTitle), style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700)),
+              ),
+            pw.SizedBox(height: 6),
+            pw.Wrap(
+              spacing: 10,
+              children: [
+                if (email.isNotEmpty) pw.Text(email, style: const pw.TextStyle(fontSize: 9.5)),
+                if (phone.isNotEmpty) pw.Text(phone, style: const pw.TextStyle(fontSize: 9.5)),
+                if (location.isNotEmpty) pw.Text(location, style: const pw.TextStyle(fontSize: 9.5)),
+                if (linkedin.isNotEmpty) pw.Text(linkedin, style: const pw.TextStyle(fontSize: 9.5)),
+                if (github.isNotEmpty) pw.Text(github, style: const pw.TextStyle(fontSize: 9.5)),
+              ],
+            ),
+            pw.Container(margin: const pw.EdgeInsets.only(top: 8), height: 2, color: purple),
+
+            // ===== Professional Summary =====
+            if (summary.trim().isNotEmpty) ...[
+              sectionTitle('Professional Summary'),
+              pw.Text(_cleanText(summary), style: bodyStyle, textAlign: pw.TextAlign.justify),
+            ],
+
+            // ===== Technical Skills =====
+            if (skills.trim().isNotEmpty) ...[
+              sectionTitle('Technical Skills'),
+              ..._buildEntryBlocks(skills),
+            ],
+
+            // ===== Projects (Numbered) =====
+            if (projects.trim().isNotEmpty) ...[
+              sectionTitle('Projects'),
+              ..._buildNumberedEntryBlocks(projects),
+            ],
+
+            // ===== Experience =====
+            if (experience.trim().isNotEmpty) ...[
+              sectionTitle('Experience'),
+              ..._buildEntryBlocks(experience),
+            ],
+
+            // ===== Education =====
+            if (education.trim().isNotEmpty) ...[
+              sectionTitle('Education'),
+              ..._buildBulletList(education),
+            ],
+
+            // ===== Certifications =====
+            if (certifications.trim().isNotEmpty) ...[
+              sectionTitle('Certifications'),
+              ..._buildBulletList(certifications),
+            ],
+
+            pw.SizedBox(height: 20),
+            pw.Container(height: 0.5, color: PdfColors.grey400),
+            pw.SizedBox(height: 8),
+            pw.Text(
+              'Generated by Job and CV Assistant',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
+            ),
+          ];
+        },
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  static Future<void> shareCvPdf({
+    required String name,
+    required String jobTitle,
+    required String email,
+    required String phone,
+    required String location,
+    required String linkedin,
+    required String github,
+    required String summary,
+    required String skills,
+    required String projects,
+    required String experience,
+    required String education,
+    required String certifications,
+  }) async {
+    final bytes = await generateCvPdf(
+      name: name,
+      jobTitle: jobTitle,
+      email: email,
+      phone: phone,
+      location: location,
+      linkedin: linkedin,
+      github: github,
+      summary: summary,
+      skills: skills,
+      projects: projects,
+      experience: experience,
+      education: education,
+      certifications: certifications,
+    );
+
+    final safeName = name.isEmpty ? 'My_CV' : '${name.replaceAll(' ', '_')}_CV';
+
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: '$safeName.pdf',
     );
   }
 }

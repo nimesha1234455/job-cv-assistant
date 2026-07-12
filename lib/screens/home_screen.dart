@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_screen.dart';
-import 'job_list_screen.dart';
 import 'cv_form_screen.dart';
 import 'interview_prep_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  // දෝෂය මඟහරවා ගැනීමට මෙය static ලෙස අර්ථ දක්වා ඇත
   static const Color primaryColor = Color(0xFF534AB7);
   static const Color lightPurple = Color(0xFF7F77DD);
 
@@ -27,10 +25,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onNavTap(int index) {
     if (index == 1) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => const JobListScreen()));
-      return;
-    }
-    if (index == 2) {
       Navigator.push(context, MaterialPageRoute(builder: (context) => const CVFormScreen()));
       return;
     }
@@ -41,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
-      body: _currentIndex == 3 ? _buildProfileTab(context) : _buildHomeTab(context),
+      body: _buildHomeTab(context),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: _onNavTap,
@@ -50,9 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.work), label: 'Jobs'),
           BottomNavigationBarItem(icon: Icon(Icons.description), label: 'CV'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
     );
@@ -118,12 +110,13 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const Text('Quick actions', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 15),
-                Row(
-                  children: [
-                    Expanded(child: _ActionCard('View Jobs', Icons.work_outline, HomeScreen.primaryColor, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const JobListScreen())))),
-                    const SizedBox(width: 15),
-                    Expanded(child: _ActionCard('Create CV', Icons.picture_as_pdf, const Color(0xFF0F6E56), () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CVFormScreen())))),
-                  ],
+                // Create CV බොත්තම පමණක් ඉතිරි කර ඇත
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.45,
+                    child: _ActionCard('Create CV', Icons.picture_as_pdf, const Color(0xFF0F6E56), () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CVFormScreen()))),
+                  ),
                 ),
                 const SizedBox(height: 30),
                 const Text('AI tools', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -134,22 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildProfileTab(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text("Profile: ${user?.email ?? 'User'}", style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 20),
-            ElevatedButton(onPressed: () => _logout(context), child: const Text("Logout"))
-          ],
-        ),
       ),
     );
   }
@@ -191,7 +168,7 @@ class _ListTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 15),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)),
       child: ListTile(
-        leading: Icon(icon, color: HomeScreen.primaryColor), // දැන් මෙය නිවැරදියි
+        leading: Icon(icon, color: HomeScreen.primaryColor),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),

@@ -30,7 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
       await FirebaseAuth.instance.signInWithCredential(credential);
       if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Google Sign-in අසාර්ථක විය."), backgroundColor: Colors.red));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Google Sign-in අසාර්ථක විය: $e"), backgroundColor: Colors.red));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -42,7 +44,9 @@ class _LoginScreenState extends State<LoginScreen> {
       await FirebaseAuth.instance.signInWithEmailAndPassword(email: _emailController.text.trim(), password: _passwordController.text.trim());
       if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Login අසාර්ථකයි. විස්තර පරීක්ෂා කරන්න."), backgroundColor: Colors.red));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Login අසාර්ථකයි: $e"), backgroundColor: Colors.red));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -88,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 20),
                       SizedBox(width: double.infinity, height: 55, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: primaryColor, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), onPressed: _isLoading ? null : _loginWithEmail, child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text("Login →", style: TextStyle(color: Colors.white, fontSize: 18)))),
                       const SizedBox(height: 20),
-                      OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), onPressed: _signInWithGoogle, icon: const Icon(Icons.g_mobiledata, size: 30, color: Colors.red), label: const Text("Sign in with Google", style: TextStyle(color: Colors.black87))),
+                      OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), onPressed: _isLoading ? null : _signInWithGoogle, icon: const Icon(Icons.g_mobiledata, size: 30, color: Colors.red), label: const Text("Sign in with Google", style: TextStyle(color: Colors.black87))),
                       const SizedBox(height: 20),
                       RichText(text: TextSpan(style: const TextStyle(color: Colors.grey), children: [const TextSpan(text: "Don't have an account? "), TextSpan(text: "Sign up", style: const TextStyle(color: primaryColor, fontWeight: FontWeight.bold), recognizer: TapGestureRecognizer()..onTap = () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen())))])),
                     ],

@@ -24,6 +24,72 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   static const Color primaryColor = Color(0xFF534AB7);
 
+  // Email/Password Sign-up ක්‍රියාකාරිත්වය
+  Future<void> _signUpWithEmail() async {
+    // Validation checks
+    if (_nameController.text.trim().isEmpty ||
+        _emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("කරුණාකර සියලුම ක්ෂේත්‍ර පුරවන්න."), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    if (_passwordController.text != _confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password දෙක සමාන නැත."), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    if (_passwordController.text.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password අවම වශයෙන් අකුරු 6ක් තිබිය යුතුය."), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
+
+      // User name එක update කිරීම
+      await userCredential.user?.updateDisplayName(_nameController.text.trim());
+
+      if (mounted) {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const HomeScreen()));
+      }
+    } on FirebaseAuthException catch (e) {
+      String message = "Sign up අසාර්ථක විය.";
+      if (e.code == 'email-already-in-use') {
+        message = "මේ email එක දැනටමත් register වී ඇත.";
+      } else if (e.code == 'invalid-email') {
+        message = "වැරදි email format එකකි.";
+      } else if (e.code == 'weak-password') {
+        message = "Password එක ඉතා දුර්වලය.";
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.red),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("දෝෂයක්: $e"), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   // Google Sign-up ක්‍රියාකාරිත්වය
   Future<void> _signUpWithGoogle() async {
     setState(() => _isLoading = true);
@@ -46,7 +112,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Google Sign-up අසාර්ථක විය."), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Google Sign-up අසාර්ථක විය: $e"), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -102,8 +168,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         width: double.infinity, height: 55,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(backgroundColor: primaryColor, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
-                          onPressed: () { /* මෙතැනට ඔබගේ Email Signup ලොජික් එක එක් කරන්න */ },
-                          child: const Text("Create account", style: TextStyle(color: Colors.white, fontSize: 18)),
+                          onPressed: _isLoading ? null : _signUpWithEmail,
+                          child: _isLoading
+                              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Text("Create account", style: TextStyle(color: Colors.white, fontSize: 18)),
                         ),
                       ),
                       const SizedBox(height: 20),
